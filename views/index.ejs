@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistem Akademik - Express x MongoDB</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    /* Sedikit sentuhan ungu sesuai selera kamu biar tidak monoton */
+    .bg-purple { background-color: #6f42c1; color: white; }
+    .btn-purple { background-color: #6f42c1; color: white; }
+    .btn-purple:hover { background-color: #59339d; color: white; }
+    .table-purple { --bs-table-bg: #e2d9f3; }
+  </style>
+</head>
+<body class="bg-light">
+
+  <div class="container mt-5">
+    <h1 class="text-center mb-4 fw-bold">Data Mahasiswa</h1>
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <a href="/mahasiswa/add" class="btn btn-purple mb-3">➕ Tambah Mahasiswa</a>
+        <table class="table table-striped table-hover align-middle">
+          <thead class="bg-purple text-white">
+            <tr>
+              <th>NRP</th>
+              <th>Nama</th>
+              <th>Mata Kuliah Yang Diambil</th>
+              <th width="150">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% mahasiswa.forEach((m) => { %>
+              <tr>
+                <td class="fw-bold"><%= m.nrp %></td>
+                <td><%= m.nama %></td>
+                <td>
+                  <% if(m.mk_diambil && m.mk_diambil.length > 0) { %>
+                    <% m.mk_diambil.forEach((mk) => { %>
+                      <span class="badge bg-info text-dark me-1"><%= mk %></span>
+                    <% }) %>
+                  <% } else { %>
+                    <span class="text-muted small">Belum mengambil matkul</span>
+                  <% } %>
+                </td>
+                <td>
+                  <a href="/mahasiswa/edit/<%= m._id %>" class="btn btn-sm btn-warning">Edit</a>
+                  <button data-id="<%= m._id %>" onclick="deleteMahasiswa(this)" class="btn btn-sm btn-danger">Hapus</button>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="container mt-5">
+    <h1 class="text-center mb-4 fw-bold">Data Dosen</h1>
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <a href="/dosen/add" class="btn btn-success mb-3">➕ Tambah Dosen</a>
+        <table class="table table-striped table-hover align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th>NIP</th>
+              <th>Nama Dosen</th>
+              <th width="150">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% dosen.forEach((d) => { %>
+              <tr>
+                <td class="fw-bold"><%= d.nip %></td>
+                <td><%= d.nama %></td>
+                <td>
+                  <a href="/dosen/edit/<%= d._id %>" class="btn btn-sm btn-warning">Edit</a>
+                  <button data-id="<%= d._id %>" onclick="deleteDosen(this)" class="btn btn-sm btn-danger">Hapus</button>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="container mt-5 mb-5">
+    <h1 class="text-center mb-4 fw-bold">Daftar Mata Kuliah</h1>
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <a href="/matakuliah/add" class="btn btn-primary mb-3">➕ Tambah Mata Kuliah</a>
+        <table class="table table-bordered table-purple table-striped align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Nama Mata Kuliah</th>
+              <th>Dosen Pengajar</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+            <tbody>
+            <% matakuliah.forEach((mk) => { %>
+                <tr>
+                <td><%= mk.nama_mk %></td>
+                
+                <td><%= mk.pengajar %></td>   
+                
+                <td>
+                    <a href="/matakuliah/edit/<%= mk._id %>" class="btn btn-sm btn-warning">Edit</a>
+                    <button onclick="hapusMk('<%= mk._id %>')" class="btn btn-sm btn-danger">Delete</button>
+                </td>           
+                </tr>
+            <% }) %>
+            </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+      
+<script>
+  // Fungsi Hapus Mahasiswa
+  function deleteMahasiswa(el) {
+    const id = el.getAttribute('data-id');
+    if (!confirm('Yakin ingin menghapus mahasiswa ini?')) return;
+
+    fetch(`/mahasiswa/${id}`, { method: 'DELETE' })
+    .then(res => res.json())
+    .then(data => {
+      alert(data.message);
+      window.location.href = '/mahasiswa';
+    })
+    .catch(err => {
+      console.error(err);
+      alert('Gagal menghapus data mahasiswa');
+    });
+  }
+
+  // Fungsi Hapus Dosen
+  function deleteDosen(el) {
+    const id = el.getAttribute('data-id');
+    if (!confirm('Yakin ingin menghapus data dosen ini?')) return;
+
+    fetch(`/dosen/${id}`, { method: 'DELETE' })
+    .then(res => res.json())
+    .then(data => {
+      alert(data.message);
+      window.location.href = '/mahasiswa';
+    })
+    .catch(err => {
+      console.error(err);
+      alert('Gagal menghapus data dosen');
+    });
+  }
+
+  // Fungsi Hapus Mata Kuliah
+  // Fungsi Hapus Mata Kuliah (Dibuat konsisten dengan yang lain)
+  function hapusMk(id) {
+    if (!confirm('Yakin ingin menghapus mata kuliah ini?')) return;
+
+    fetch('/matakuliah/' + id, { method: 'DELETE' })
+      .then(res => res.json())
+      .then(data => {
+        alert(data.message); // Memberikan feedback ke user
+        location.reload();   // Refresh halaman
+      })
+      .catch(err => {
+        console.error(err);
+        alert('Gagal menghapus data mata kuliah');
+      });
+  }
+</script>
+</body>
+</html>
